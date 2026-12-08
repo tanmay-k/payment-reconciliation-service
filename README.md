@@ -3,7 +3,7 @@
 A REST service that matches incoming payments to open invoices.
 
 **Status:** project skeleton. API versioning, error handling and Swagger UI are in place; the
-reconciliation features are not designed or built yet. See [the roadmap](docs/ROADMAP.md).
+reconciliation features are designed but not built yet. See [the roadmap](docs/ROADMAP.md).
 
 > **No authentication.** It is out of scope for now ([ADR 0001](docs/adr/0001-defer-authentication.md)),
 > so anyone who can reach the service can call it. Do not expose it to an untrusted network.
@@ -30,7 +30,8 @@ differ from the local defaults (see `.env.example`).
 
 | Document | Contents |
 |---|---|
-| [docs/PRD.md](docs/PRD.md) | Goals, scope and open questions |
+| [docs/PRD.md](docs/PRD.md) | Goals, scope and business rules |
+| [docs/DESIGN.md](docs/DESIGN.md) | Data model and API |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases and status |
 | [docs/adr/](docs/adr) | Design decisions |
 | [CLAUDE.md](CLAUDE.md) | Architecture and conventions |
