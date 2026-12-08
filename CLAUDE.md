@@ -5,9 +5,12 @@ Guidance for Claude Code when working in this repository.
 ## Project overview
 
 A Spring Boot 4.2 (Java 21) REST service that matches incoming payments to open invoices, backed by
-MySQL. Base package: `com.practice.payment_reconciliation`. Currently a skeleton: **the business
-rules are not decided yet.** Settle the open questions in `docs/PRD.md` with the owner before
-implementing reconciliation logic.
+MySQL. Base package: `com.practice.payment_reconciliation`. Currently a skeleton: the business
+rules are in `docs/PRD.md` and the data model and API in `docs/DESIGN.md`. Confirm any rule not
+covered there with the owner before implementing it.
+
+**The service is single-company** (`docs/adr/0006-single-company.md`): no tenant ids. Keep database
+access in `repository` and tolerance lookup in one component.
 
 **Authentication is out of scope** (`docs/adr/0001-defer-authentication.md`). Don't add Spring
 Security or a Bearer scheme unless asked, and mention the gap in docs and Jira tickets where it
