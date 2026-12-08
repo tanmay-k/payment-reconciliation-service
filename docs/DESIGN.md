@@ -17,10 +17,12 @@ Amounts are `DECIMAL(19,4)`, currencies `CHAR(3)`. Every table has a `BIGINT` `i
 | `review_candidate` | payment_id, invoice_id, reason, state, decided_at | unique (payment_id, invoice_id) |
 | `reconciliation_run` | trigger_type, status, tolerance_percent, tolerance_caps, matched_count, review_count, unmatched_count, started_at, finished_at | |
 | `idempotency_record` | idempotency_key, request_hash, response_status, response_body, created_at | unique idempotency_key |
+| `reconciliation_lock` | name, run_id, locked_until | unique name; one row |
 
 | Field | Values |
 |---|---|
 | invoice.status | `OPEN`, `PARTIALLY_PAID`, `PAID` |
+| reconciliation_run.status | `RUNNING`, `COMPLETED`, `FAILED` |
 | payment.status | `UNMATCHED`, `NEEDS_REVIEW`, `MATCHED`, `RETURNED` |
 | payment_match.tier | `MEMO`, `EXACT_AMOUNT`, `TOLERANCE`, `MANUAL` |
 | review_candidate.state | `PENDING`, `CONFIRMED`, `REJECTED` |
@@ -31,6 +33,16 @@ is the payment amount minus `applied_amount`. A reversal adds `applied_amount` b
 
 `active_payment_id` equals `payment_id` until the match is reversed, then becomes null. This allows
 one active match per payment while keeping reversed ones.
+
+### Run lock
+
+The migration inserts the single `reconciliation_lock` row. A run takes the lock with one conditional
+update, which succeeds only if `locked_until` is null or in the past. It clears the lock when it
+ends, only if `run_id` is still its own.
+
+A crashed run leaves the lock to expire. The next run takes it over and marks the old run `FAILED`.
+A run that outlasts the timeout could overlap the next one; optimistic locking and the unique active
+match still prevent double matching.
 
 ## API
 
@@ -79,6 +91,7 @@ A missing `Idempotency-Key` or an invalid field returns the existing `INVALID_RE
 | Property | Default |
 |---|---|
 | `app.reconciliation.cron` | every 15 minutes |
+| `app.reconciliation.lock-timeout` | `10m` |
 | `app.reconciliation.tolerance.percent` | `0.5` |
 | `app.reconciliation.tolerance.caps` | `USD: 5`, `EUR: 5`, `GBP: 5`, `INR: 500` |
 | `app.idempotency.retention` | `24h` |
